@@ -1,10 +1,10 @@
 # skills
 
-Agent skills for [Claude Code](https://claude.com/claude-code).
+Agent skills, plus a Claude Code plugin that gives one of them a live UI.
 
 ## pr-checklist
 
-Runs a repo's PR checklist (`pr-checklist.md`, `pre-merge-checklist.md`, `raise_pr_checklist.md`, or a path you give) before you raise a PR. Each gate (lint, unit tests, static analysis, …) is run, failures are fixed at the root cause within a capped number of tries, and the result ends the reply as a board:
+Runs a repo's PR checklist (`pr-checklist.md`, `pre-merge-checklist.md`, `raise_pr_checklist.md`, or a path you give) before you raise a PR. Each gate (lint, unit tests, static analysis, …) is run, failures are fixed at the root cause within a capped number of tries, and the reply ends with a board:
 
 ```
 PR Checklist
@@ -17,11 +17,29 @@ PR Checklist
 
 All green → it suggests a ready PR; anything red → a draft PR. It never pushes or opens a PR without asking.
 
-### Install
+### Install in Claude Code (skill + live board)
+
+At the prompt of a Claude Code session:
+
+```
+/plugin install pr-checklist --marketplace wacatswh/skills
+```
+
+or from a shell:
 
 ```bash
-git clone https://github.com/<you>/skills.git
-ln -s "$PWD/skills/pr-checklist" ~/.claude/skills/pr-checklist
+claude plugin install pr-checklist --marketplace wacatswh/skills
+```
+
+This installs the skill and a live board pinned above the prompt: a spinner on the running gate, colored pass/fail, tries as `■ ■ □`, and a progress bar. The board is drawn in the terminal, the desktop app, VS Code and the mobile app.
+
+### Install the skill alone (other agents)
+
+`SKILL.md` is a plain agent skill, so any tool that reads `SKILL.md` folders can use it; you get the text board at the end of the reply instead of the live one.
+
+```bash
+git clone https://github.com/wacatswh/skills.git
+ln -s "$PWD/skills/pr-checklist/skills/pr-checklist" ~/.claude/skills/pr-checklist   # or your tool's skills folder
 ```
 
 ### Use

@@ -11,7 +11,7 @@ Each checklist line is a **gate**. Every gate gets a fresh run, root-cause fixes
 
 The board is the single view of progress, kept current through the whole run.
 
-- **Live board.** When a `pr_checklist` tool is available (the `pr-checklist-board` mod provides one), it pins the board above the prompt with a spinner on the running gate. Each call sends the whole board: `title`, and per gate `name`, `status` (`pending` | `running` | `pass` | `fail` | `warn`), `tries`, `maxTries`, and an optional one-line `note`. Call it on every status change.
+- **Live board.** When a `pr_checklist` tool is available (the `pr-checklist` Claude Code plugin provides one), it pins the board above the prompt with a spinner on the running gate. Each call sends the whole board: `title`, and per gate `name`, `status` (`pending` | `running` | `pass` | `fail` | `warn`), `tries`, `maxTries`, and an optional one-line `note`. Call it on every status change.
 - **Final board.** Your reply ends with the board as text, so it is the last thing in the output:
 
   ```

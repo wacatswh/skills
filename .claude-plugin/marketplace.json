@@ -1,0 +1,13 @@
+{
+  "name": "skills",
+  "owner": {
+    "name": "wacatswh"
+  },
+  "plugins": [
+    {
+      "name": "pr-checklist",
+      "source": "./pr-checklist"
+    }
+  ],
+  "description": "Agent skills and Claude Code plugins by wacatswh"
+}

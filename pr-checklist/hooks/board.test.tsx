@@ -1,0 +1,50 @@
+import { expect, test } from 'claude-code/testing'
+
+const BAND = {
+  plugin: 'pr-checklist',
+  component: 'AbovePrompt',
+  props: {
+    hasSurvey: false,
+    isCollapsed: false,
+    isWorking: true,
+    maxRows: 20,
+    bodyColumns: 80,
+    scroll: { offset: 0, bodyRows: 20 },
+    view: {},
+  },
+} as const
+
+test('the board draws each gate and the overall state, on every surface', async ($, on) => {
+  // Nothing sits beneath the plugin: these hooks stand for the engine.
+  on('tool.register', (_, e) => ({ value: { tool: `mcp__pr-checklist__${e.name}` } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  const answer = await $.tool.call({
+    tool: 'mcp__pr-checklist__pr_checklist',
+    title: 'PR Checklist',
+    checks: [
+      { name: 'lint check', status: 'pass', tries: 2, maxTries: 3 },
+      { name: 'unit test', status: 'fail', tries: 3, maxTries: 3, note: 'Sum skips first element' },
+    ],
+  })
+  expect(answer.result).toBe('Board updated.')
+
+  for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
+    const ui = await $.ui.mount({ ...BAND, surface })
+    expect((await ui.find({ type: 'Text', text: /DRAFT PR ONLY/ }))?.text).toContain('DRAFT PR ONLY')
+    expect((await ui.find({ type: 'Text', text: /lint check/ }))?.text).toContain('lint check')
+    expect((await ui.find({ type: 'Text', text: /Sum skips first element/ }))?.text).toContain('Sum skips')
+    expect((await ui.find({ type: 'Text', text: /1\/2 passed/ }))?.text).toContain('1/2 passed')
+    await ui.unmount()
+  }
+})
+
+test('a malformed board is refused', async ($, on) => {
+  on('tool.register', (_, e) => ({ value: { tool: `mcp__pr-checklist__${e.name}` } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  const answer = await $.tool.call({ tool: 'mcp__pr-checklist__pr_checklist', checks: [] })
+  expect(answer.isError).toBe(true)
+})
