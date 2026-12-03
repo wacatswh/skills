@@ -2,5 +2,6 @@
   "name": "pr-checklist",
   "version": "0.1.0",
   "description": "Run a repo's PR checklist with capped retries, shown on a live board pinned above the prompt",
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "license": "MIT"
 }

@@ -58,3 +58,7 @@ Commands in backticks on a checklist line are run exactly; otherwise the skill u
 - [ ] unit test: `go test ./...`
 - [ ] static analysis: `go vet ./... && staticcheck ./...`
 ```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
