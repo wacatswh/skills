@@ -14,6 +14,7 @@ const LOOK = {
   fail: { icon: '✘', label: 'failed', color: 'red' },
   warn: { icon: '!', label: 'needs human', color: 'magenta' },
 } as const
+const STOPPED = { icon: '■', label: 'stopped', color: 'gray' } as const
 const STATUSES = ['pending', 'running', 'pass', 'fail', 'warn']
 
 function parseBoard(input: unknown): Board | string {
@@ -96,7 +97,10 @@ export const register: Register = on => {
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const b = await read($, board)
-    syncSpin($, b)
+    // A gate only runs during a turn: outside one, a `running` gate is a run
+    // that was interrupted or abandoned, so it shows as stopped and never spins.
+    const isLive = e.props.isWorking
+    syncSpin($, isLive ? b : null)
     if (e.props.hasSurvey || b === null) return next(e)
 
     const f = await read($, frame)
@@ -104,10 +108,12 @@ export const register: Register = on => {
 
     const total = b.checks.length
     const passed = b.checks.filter(c => c.status === 'pass').length
-    const isRunning = b.checks.some(c => c.status === 'running' || c.status === 'pending')
+    const isOpen = b.checks.some(c => c.status === 'running' || c.status === 'pending')
     const isBlocked = b.checks.some(c => c.status === 'fail' || c.status === 'warn')
-    const overall = isRunning
-      ? { label: ' RUNNING ', color: 'yellow' }
+    const overall = isOpen
+      ? isLive
+        ? { label: ' RUNNING ', color: 'yellow' }
+        : { label: ' STOPPED ', color: 'gray' }
       : isBlocked
         ? { label: ' DRAFT PR ONLY ', color: 'red' }
         : { label: ' READY FOR PR ', color: 'green' }
@@ -126,14 +132,15 @@ export const register: Register = on => {
         </Box>
         <Text> </Text>
         {b.checks.map(c => {
-          const look = LOOK[c.status]
+          const isSpinning = c.status === 'running' && isLive
+          const look = c.status === 'running' && !isLive ? STOPPED : LOOK[c.status]
           return (
             <Box key={c.name} flexDirection="column">
               <Box>
                 <Text bold color={look.color}>
-                  {c.status === 'running' ? SPINNER[f] : look.icon}{'  '}
+                  {isSpinning ? SPINNER[f] : look.icon}{'  '}
                 </Text>
-                <Text bold={c.status === 'running'} dimColor={c.status === 'pending'}>
+                <Text bold={isSpinning} dimColor={c.status === 'pending'}>
                   {c.name.padEnd(nameWidth)}
                 </Text>
                 <Text color={look.color}>{look.label.padEnd(12)}</Text>

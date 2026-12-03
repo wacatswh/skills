@@ -48,3 +48,23 @@ test('a malformed board is refused', async ($, on) => {
   const answer = await $.tool.call({ tool: 'mcp__pr-checklist__pr_checklist', checks: [] })
   expect(answer.isError).toBe(true)
 })
+
+test('a running gate outside a turn shows as stopped, not running', async ($, on) => {
+  on('tool.register', (_, e) => ({ value: { tool: `mcp__pr-checklist__${e.name}` } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await $.tool.call({
+    tool: 'mcp__pr-checklist__pr_checklist',
+    checks: [{ name: 'unit test', status: 'running', tries: 2, maxTries: 3 }],
+  })
+
+  const idle = await $.ui.mount({ ...BAND, surface: 'terminal', props: { ...BAND.props, isWorking: false } })
+  expect((await idle.find({ type: 'Text', text: /STOPPED/ }))?.text).toContain('STOPPED')
+  expect(await idle.find({ type: 'Text', text: /RUNNING/ })).toBeUndefined()
+  await idle.unmount()
+
+  const live = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  expect((await live.find({ type: 'Text', text: /RUNNING/ }))?.text).toContain('RUNNING')
+  await live.unmount()
+})
