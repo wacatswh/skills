@@ -12,7 +12,7 @@ Each checklist line is a **gate**. Every gate gets a fresh run, root-cause fixes
 The board is the single view of progress, kept current through the whole run.
 
 - **Live board.** When a `pr_checklist` tool is available (the `pr-checklist` Claude Code plugin provides one), it pins the board above the prompt with a spinner on the running gate. Each call sends the whole board: `title`, and per gate `name`, `status` (`pending` | `running` | `pass` | `fail` | `warn`), `tries`, `maxTries`, and an optional one-line `note`. Call it on every status change.
-- **Final board.** Your reply ends with the board as text, so it is the last thing in the output:
+- **Board last.** Once the gates are loaded, every reply ends with the board as text, after any recommendation or question, so the user reads the result without scrolling, live board or not:
 
   ```
   PR Checklist
@@ -66,4 +66,4 @@ After the last gate, re-run once each `pass` gate whose code changed after it pa
 
 ### 4. Report and hand off
 
-End with the final board. Recommend a **ready PR** when every gate passed, else a **draft PR** listing the open gates, and ask which the user wants. Pushing and opening the PR wait for their yes.
+Recommend a **ready PR** when every gate passed, else a **draft PR** listing the open gates, and ask which the user wants; then close the reply with the final board. Pushing and opening the PR wait for their yes.
