@@ -183,7 +183,7 @@ export const register: Register = on => {
                 <Text bold={isSpinning} dimColor={c.status === 'pending' || c.status === 'unavailable'}>
                   {c.name.padEnd(nameWidth)}
                 </Text>
-                <Text color={look.color}>{look.label.padEnd(12)}</Text>
+                <Text color={look.color}>{look.label.padEnd(14)}</Text>
                 <Text color={look.color}>{'■ '.repeat(Math.min(c.tries, c.maxTries))}</Text>
                 <Text dimColor>{'□ '.repeat(Math.max(0, c.maxTries - c.tries))}</Text>
                 <Text dimColor> {c.tries}/{c.maxTries}</Text>
