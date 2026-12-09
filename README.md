@@ -4,7 +4,7 @@ Agent skills, plus a Claude Code plugin that gives one of them a live UI.
 
 ## pr-checklist
 
-Runs a repo's PR checklist (`checklist.md` at the repo root, or a path you give) before you raise a PR. A repo without `checklist.md` gets one built from the language template in `skills/pr-checklist/templates/` (Go: `go.md`, unit tests and `golangci-lint`). Each gate (lint, unit tests, static analysis, …) is run, failures are fixed at the root cause within a capped number of tries, and the reply ends with a board:
+Runs a repo's PR checklist (`checklist.md` at the repo root, or a path you give) before you raise a PR. A repo without `checklist.md` gets a draft to approve before it is written: from the language template in `skills/pr-checklist/templates/` when one matches (Go: `go.md`, unit tests and `golangci-lint`), else from the commands the repo already runs (CI, `Makefile`, `package.json`, …). Each gate (lint, unit tests, static analysis, …) is run, failures are fixed at the root cause within a capped number of tries, and the reply ends with a board:
 
 ```
 PR Checklist

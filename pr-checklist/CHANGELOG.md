@@ -1,5 +1,11 @@
 # pr-checklist
 
+## 0.0.3
+
+### Patch Changes
+
+- Draft checklist.md and ask before writing it; when no language template matches, draft the gates from the commands the repo already runs. Tighten SKILL.md.
+
 ## 0.0.2
 
 ### Patch Changes
