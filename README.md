@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/banner.svg" alt="skills: agent skills that do the boring bits" width="100%"></p>
+
 # skills
 
 Agent skills that do the boring bits so you don't have to. 🧹
