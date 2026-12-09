@@ -28,11 +28,11 @@ claude plugin install pr-checklist@skills
 
 Then `/pr-checklist:pr-checklist` (add `5` for 5 tries, or a path for another checklist).
 
-Other agents: symlink `pr-checklist/skills/pr-checklist` into your skills folder. You get the board as text.
+Other agents: symlink `pr-checklist/` into your skills folder. You get the board as text.
 
 ### Teach it a language
 
-Drop a template next to [`go.md`](pr-checklist/skills/pr-checklist/templates/go.md): `detect` names the file that marks the language, `requires` lists the tools, and the body is the checklist.
+Drop a template next to [`go.md`](pr-checklist/templates/go.md): `detect` names the file that marks the language, `requires` lists the tools, and the body is the checklist.
 
 ## Releasing
 

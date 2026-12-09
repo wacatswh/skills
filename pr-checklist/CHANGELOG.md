@@ -1,5 +1,11 @@
 # pr-checklist
 
+## 0.0.4
+
+### Patch Changes
+
+- Flatten the layout: SKILL.md and templates/ now sit at the plugin root (skills/pr-checklist/) instead of pr-checklist/skills/pr-checklist/.
+
 ## 0.0.3
 
 ### Patch Changes

@@ -43,14 +43,14 @@ function parseTemplate(text: string): { detect?: string; requires: [string, stri
   const front = /^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? ''
   const detect = /^detect:\s*(.+)$/m.exec(front)?.[1]?.trim()
   const block = /^requires:\n((?:[ \t]+.*\n?)*)/m.exec(front)?.[1] ?? ''
-  const requires = [...block.matchAll(/^[ \t]+([\w.-]+):\s*(.+)$/gm)].map(m => [m[1], m[2].trim()] as [string, string])
+  const requires = [...block.matchAll(/^[ \t]+([\w.-]+):\s*(.+)$/gm)].map(m => [m[1] ?? '', (m[2] ?? '').trim()] as [string, string])
   return { detect, requires }
 }
 
 // For each template whose language the repo is in, names the programs its gates
 // need that are not on the PATH, with how to install them.
 async function missingPrograms($: EngineInterface, cwd: string): Promise<[string, string][]> {
-  const dir = `${$.plugin.root}/skills/pr-checklist/templates`
+  const dir = `${$.plugin.root}/templates`
   const missing: [string, string][] = []
   for (const entry of await $.fs.list(dir)) {
     if (entry.kind !== 'file' || !entry.name.endsWith('.md')) continue
