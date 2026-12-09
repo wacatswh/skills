@@ -1,5 +1,11 @@
 # pr-checklist
 
+## 0.0.5
+
+### Patch Changes
+
+- Offer a personal checklist: when drafting checklist.md, ask whether it is shared with the team or personal, and keep a personal one out of git through .git/info/exclude.
+
 ## 0.0.4
 
 ### Patch Changes

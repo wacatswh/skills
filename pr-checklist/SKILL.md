@@ -35,7 +35,12 @@ A path argument is the checklist. Otherwise it is `checklist.md` at the repo roo
 - **A template matches.** Each file in [templates/](templates/) names in its frontmatter `detect` the file that marks its language (`go.mod` for [go.md](templates/go.md)). The draft is the matching template's body, frontmatter left out.
 - **No template matches.** Draft the gates from the commands the repo already runs: CI workflows in `.github/workflows/`, `Makefile` targets, `package.json` scripts, `pyproject.toml`, `Cargo.toml`. Each gate is a `- [ ] name: \`command\`` line, under a `# PR Checklist` heading.
 
-Show the user the draft and where it came from, and write `checklist.md` once they agree, with any changes they ask for. A repo with nothing to draft from: ask the user for its gates.
+Show the user the draft and where it came from, and ask whether the checklist is **shared** or **personal**:
+
+- **Shared:** the team runs the same gates. Write `checklist.md` for the user to commit with their change.
+- **Personal:** only this user runs it. Write `checklist.md` and add the line `/checklist.md` to `.git/info/exclude`, so git ignores it on this machine alone and the repo's `.gitignore` stays as it is.
+
+Write it once the user agrees, with any changes they ask for. A repo with nothing to draft from: ask the user for its gates.
 
 The board's title is the file's first `#` heading, or `PR Checklist`. Each `- [ ]` or `- [x]` line is one gate, its tick ignored. The file stays as written while gates run.
 

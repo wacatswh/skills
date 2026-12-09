@@ -17,7 +17,7 @@ PR Checklist   DRAFT PR ONLY
 ```
 
 - 🟢 All green → suggests a ready PR. Anything else → draft. It never pushes without asking.
-- 📝 No `checklist.md`? It drafts one (from a language template, or from what your CI already runs) and waits for your thumbs up.
+- 📝 No `checklist.md`? It drafts one (from a language template, or from what your CI already runs) and waits for your thumbs up. Share it with the team, or keep it personal and git-ignored on your machine only.
 - 🧰 Missing `golangci-lint`? It tells you how to get it, and greys that gate out instead of pretending.
 - 📺 In Claude Code the board lives above your prompt, spinner and all.
 
