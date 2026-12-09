@@ -68,3 +68,42 @@ test('a running gate outside a turn shows as stopped, not running', async ($, on
   expect((await live.find({ type: 'Text', text: /RUNNING/ }))?.text).toContain('RUNNING')
   await live.unmount()
 })
+
+test('a Go repo missing golangci-lint is told how to install it', async ($, on) => {
+  on('tool.register', (_, e) => ({ value: { tool: `mcp__pr-checklist__${e.name}` } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('fs.list', () => ({ value: [{ name: 'go.md', kind: 'file', size: 0, mtimeMs: 0, isLink: false }] }))
+  on('fs.read', () => ({
+    value:
+      '---\ndetect: go.mod\nrequires:\n  go: https://go.dev/doc/install\n  golangci-lint: brew install golangci-lint\n---\n# PR Checklist\n',
+  }))
+  on('fs.exists', (_, e) => ({ value: e.path === '/repo/go.mod' }))
+  on('process.run', (_, e) => ({ value: { exitCode: e.argv[1] === 'go' ? 0 : 1, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }))
+  const toasts: string[] = []
+  on('ui.toast', (_, e) => (toasts.push(e.text), { value: undefined }))
+
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  expect(toasts.length).toBe(1)
+  expect(toasts[0]).toContain('golangci-lint: brew install golangci-lint')
+  expect(toasts[0]).not.toContain('go: https')
+})
+
+test('an unavailable gate is drawn as not available and blocks a ready PR', async ($, on) => {
+  on('tool.register', (_, e) => ({ value: { tool: `mcp__pr-checklist__${e.name}` } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await $.tool.call({
+    tool: 'mcp__pr-checklist__pr_checklist',
+    checks: [
+      { name: 'unit test', status: 'pass', tries: 1, maxTries: 3 },
+      { name: 'lint', status: 'unavailable', tries: 0, maxTries: 3, note: 'golangci-lint not installed' },
+    ],
+  })
+  for (const surface of ['terminal', 'desktop'] as const) {
+    const ui = await $.ui.mount({ ...BAND, surface })
+    expect((await ui.find({ type: 'Text', text: /not available/ }))?.text).toContain('not available')
+    expect((await ui.find({ type: 'Text', text: /DRAFT PR ONLY/ }))?.text).toContain('DRAFT PR ONLY')
+    await ui.unmount()
+  }
+})

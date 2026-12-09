@@ -1,4 +1,4 @@
-export type CheckStatus = 'pending' | 'running' | 'pass' | 'fail' | 'warn'
+export type CheckStatus = 'pending' | 'running' | 'pass' | 'fail' | 'warn' | 'unavailable'
 export type Check = { name: string; status: CheckStatus; tries: number; maxTries: number; note?: string }
 export type Board = { title: string; checks: Check[] }
 

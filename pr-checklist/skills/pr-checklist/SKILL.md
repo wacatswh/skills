@@ -1,6 +1,6 @@
 ---
 name: pr-checklist
-description: Gate a finished change before a PR by running the repo's checklist file (pr-checklist.md, pre-merge-checklist.md, raise_pr_checklist.md, or a given path), fixing failures within capped retries, and showing a ✅/❌ board with try counts. Use when implementation is done and the work is about to become a draft or ready PR, or when the user says "run the PR checklist" or "ready to raise PR". Arguments: max tries per gate (a number, default 3) and an optional checklist path.
+description: Gate a finished change before a PR by running the repo's checklist.md (or a given path, or one built from the language template when the repo has none), fixing failures within capped retries, and showing a ✅/❌ board with try counts. Use when implementation is done and the work is about to become a draft or ready PR, or when the user says "run the PR checklist" or "ready to raise PR". Arguments: max tries per gate (a number, default 3) and an optional checklist path.
 ---
 
 # PR checklist
@@ -11,7 +11,7 @@ Each checklist line is a **gate**. Every gate gets a fresh run, root-cause fixes
 
 The board is the single view of progress, kept current through the whole run.
 
-- **Live board.** When a `pr_checklist` tool is available (the `pr-checklist` Claude Code plugin provides one), it pins the board above the prompt with a spinner on the running gate. Each call sends the whole board: `title`, and per gate `name`, `status` (`pending` | `running` | `pass` | `fail` | `warn`), `tries`, `maxTries`, and an optional one-line `note`. Call it on every status change.
+- **Live board.** When a `pr_checklist` tool is available (the `pr-checklist` Claude Code plugin provides one), it pins the board above the prompt with a spinner on the running gate. Each call sends the whole board: `title`, and per gate `name`, `status` (`pending` | `running` | `pass` | `fail` | `warn` | `unavailable`), `tries`, `maxTries`, and an optional one-line `note`. Call it on every status change.
 - **Board last.** Once the gates are loaded, every reply ends with the board as text, after any recommendation or question, so the user reads the result without scrolling, live board or not:
 
   ```
@@ -21,34 +21,31 @@ The board is the single view of progress, kept current through the whole run.
   [✅] unit test           tries: 2/3
   [❌] static analysis     tries: 3/3  — mypy: 4 errors in api/handlers.py
   [⚠️] e2e tests           tries: 0/3  — no command found
+  [⬜] lint                tries: 0/3  — golangci-lint not installed
   ```
   `N/M passed`
 
-✅ `pass` · ❌ `fail`, out of tries · ⚠️ `warn`, needs a human because no command could be resolved.
+✅ `pass` · ❌ `fail`, out of tries · ⚠️ `warn`, needs a human because no command could be resolved · ⬜ `unavailable`, its program is not installed.
 
 ## Steps
 
 ### 1. Load the checklist
 
-A path argument is the checklist. Otherwise search tracked files, case-insensitive, with `-`, `_` and spaces treated alike:
+A path argument is the checklist. Otherwise it is `checklist.md` at the repo root.
 
-```bash
-git ls-files | grep -iE '(^|/)(raise[-_ ]?)?(pr|pre[-_ ]?merge|merge|release)[-_ ]?checklist\.md$'
-```
+When the repo root has no `checklist.md`, build it from a language template in [templates/](templates/): each template's frontmatter `detect` names the file that marks its language (`go.mod` for [go.md](templates/go.md)). Copy the matching template's body, without the frontmatter, to `checklist.md`, and say so in your first line. No template matches: ask the user for the gates and write `checklist.md` from their answer.
 
-- **One match:** use it, and name it in your first line.
-- **Several:** ask the user which, listing repo-root files first.
-- **None:** ask the user for the path, and offer to create `pre-merge-checklist.md` from the gates CI runs, writing it once they agree.
-
-The board's title is the file's first `#` heading, or `PR Checklist`. Each `- [ ]` or `- [x]` line is one gate, its tick ignored. The file is a template and stays unedited.
+The board's title is the file's first `#` heading, or `PR Checklist`. Each `- [ ]` or `- [x]` line is one gate, its tick ignored. The file is a template and stays unedited while gates run.
 
 **Done when:** every gate is named and on the board as `pending`.
 
 ### 2. Resolve each gate's command
 
-A command in backticks on the line is used exactly. Otherwise use the command CI runs (`.github/workflows/`, `Makefile`, `package.json`, `pyproject.toml`, `Cargo.toml`). In a Go repo, read [go.md](go.md). A gate with no confident command is `warn`.
+A command in backticks on the line is used exactly. Otherwise use the command CI runs (`.github/workflows/`, `Makefile`, `package.json`, `pyproject.toml`, `Cargo.toml`), or the matching template's line for that gate. A gate with no confident command is `warn`.
 
-**Done when:** every gate has a stated command or is `warn`.
+A gate whose program is not installed (`command -v <program>` fails) is `unavailable`, with the install hint from the template's `requires` as its `note`; it is never run and uses no tries.
+
+**Done when:** every gate has a stated command, or is `warn` or `unavailable`.
 
 ### 3. Run the gates
 
@@ -62,7 +59,7 @@ The gate stays intact: suppressions (`//nolint`, `eslint-disable`, `# noqa`, `@t
 
 After the last gate, re-run once each `pass` gate whose code changed after it passed. That run is a try, and a regression is `fail`.
 
-**Done when:** every gate is `pass`, `fail` or `warn`, and every `pass` holds against the final code.
+**Done when:** every gate is `pass`, `fail`, `warn` or `unavailable`, and every `pass` holds against the final code.
 
 ### 4. Report and hand off
 

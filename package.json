@@ -1,0 +1,14 @@
+{
+  "name": "skills",
+  "private": true,
+  "workspaces": [
+    "pr-checklist"
+  ],
+  "scripts": {
+    "changeset": "changeset",
+    "version": "changeset version && node scripts/sync-plugin-versions.mjs"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.31.1"
+  }
+}

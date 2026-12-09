@@ -13,9 +13,10 @@ const LOOK = {
   pass: { icon: '✔', label: 'passed', color: 'green' },
   fail: { icon: '✘', label: 'failed', color: 'red' },
   warn: { icon: '!', label: 'needs human', color: 'magenta' },
+  unavailable: { icon: '○', label: 'not available', color: 'gray' },
 } as const
 const STOPPED = { icon: '■', label: 'stopped', color: 'gray' } as const
-const STATUSES = ['pending', 'running', 'pass', 'fail', 'warn']
+const STATUSES = ['pending', 'running', 'pass', 'fail', 'warn', 'unavailable']
 
 function parseBoard(input: unknown): Board | string {
   const i = input as { title?: unknown; checks?: unknown }
@@ -34,6 +35,33 @@ function parseBoard(input: unknown): Board | string {
     })
   }
   return { title: typeof i.title === 'string' && i.title ? i.title : 'Raise PR Checklist', checks }
+}
+
+// A language template's frontmatter: `detect`, the file that marks the language,
+// and `requires`, each program the template's gates run with its install hint.
+function parseTemplate(text: string): { detect?: string; requires: [string, string][] } {
+  const front = /^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? ''
+  const detect = /^detect:\s*(.+)$/m.exec(front)?.[1]?.trim()
+  const block = /^requires:\n((?:[ \t]+.*\n?)*)/m.exec(front)?.[1] ?? ''
+  const requires = [...block.matchAll(/^[ \t]+([\w.-]+):\s*(.+)$/gm)].map(m => [m[1], m[2].trim()] as [string, string])
+  return { detect, requires }
+}
+
+// For each template whose language the repo is in, names the programs its gates
+// need that are not on the PATH, with how to install them.
+async function missingPrograms($: EngineInterface, cwd: string): Promise<[string, string][]> {
+  const dir = `${$.plugin.root}/skills/pr-checklist/templates`
+  const missing: [string, string][] = []
+  for (const entry of await $.fs.list(dir)) {
+    if (entry.kind !== 'file' || !entry.name.endsWith('.md')) continue
+    const { detect, requires } = parseTemplate(await $.fs.read(`${dir}/${entry.name}`))
+    if (!detect || !(await $.fs.exists(`${cwd}/${detect}`))) continue
+    for (const [program, hint] of requires) {
+      const found = await $.process.run(['which', program]).then(r => r.exitCode === 0, () => false)
+      if (!found) missing.push([program, hint])
+    }
+  }
+  return missing
 }
 
 // The timer lives in this module copy and stops on reload, while the board in
@@ -59,7 +87,8 @@ export const register: Register = on => {
       description:
         'Update the live PR checklist board pinned above the prompt. Send the WHOLE board every call: ' +
         'the title and every check with its status (pending|running|pass|fail|warn), tries so far, maxTries, ' +
-        'and an optional one-line note (failure reason). Set a check to running before each try, then to its result.',
+        'and an optional one-line note (failure reason). Set a check to running before each try, then to its result. ' +
+        'A check whose program is not installed is unavailable and never runs.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -82,7 +111,18 @@ export const register: Register = on => {
         required: ['checks'],
       },
     })
-    return next(e)
+    const started = await next(e)
+    // Suggest installing what this repo's checklist template needs; gates whose
+    // program stays missing show on the board as not available.
+    const missing = await missingPrograms($, e.cwd).catch(() => [])
+    if (missing.length > 0) {
+      $.ui.toast(
+        `pr-checklist: not installed, so those gates will be not available. ` +
+          missing.map(([program, hint]) => `${program}: ${hint}`).join(' · '),
+        { timeoutMs: 15000 },
+      )
+    }
+    return started
   })
 
   on('tool.run', { tool: 'mcp__pr-checklist__pr_checklist' }, async ($, e) => {
@@ -109,7 +149,7 @@ export const register: Register = on => {
     const total = b.checks.length
     const passed = b.checks.filter(c => c.status === 'pass').length
     const isOpen = b.checks.some(c => c.status === 'running' || c.status === 'pending')
-    const isBlocked = b.checks.some(c => c.status === 'fail' || c.status === 'warn')
+    const isBlocked = b.checks.some(c => c.status === 'fail' || c.status === 'warn' || c.status === 'unavailable')
     const overall = isOpen
       ? isLive
         ? { label: ' RUNNING ', color: 'yellow' }
@@ -140,7 +180,7 @@ export const register: Register = on => {
                 <Text bold color={look.color}>
                   {isSpinning ? SPINNER[f] : look.icon}{'  '}
                 </Text>
-                <Text bold={isSpinning} dimColor={c.status === 'pending'}>
+                <Text bold={isSpinning} dimColor={c.status === 'pending' || c.status === 'unavailable'}>
                   {c.name.padEnd(nameWidth)}
                 </Text>
                 <Text color={look.color}>{look.label.padEnd(12)}</Text>
