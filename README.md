@@ -36,6 +36,10 @@ Other agents: symlink `pr-checklist/` into your skills folder. You get the board
 
 Drop a template next to [`go.md`](pr-checklist/templates/go.md): `detect` names the file that marks the language, `requires` lists the tools, and the body is the checklist.
 
+### What's new
+
+Every release is in the [changelog](pr-checklist/CHANGELOG.md).
+
 ## Releasing
 
 ```bash

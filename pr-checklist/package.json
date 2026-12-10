@@ -1,6 +1,6 @@
 {
   "name": "pr-checklist",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "private": true,
   "description": "Run a repo's PR checklist with capped retries, shown on a live board pinned above the prompt",
   "license": "MIT"

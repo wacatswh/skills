@@ -1,5 +1,11 @@
 # pr-checklist
 
+## 0.0.6
+
+### Patch Changes
+
+- Link the changelog from the README.
+
 ## 0.0.5
 
 ### Patch Changes
