@@ -1,5 +1,11 @@
 # pr-checklist
 
+## 0.0.7
+
+### Patch Changes
+
+- e75c5e9: Add a contributing guide to the README.
+
 ## 0.0.6
 
 ### Patch Changes
