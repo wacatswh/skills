@@ -1,12 +1,17 @@
-<p align="center"><img src="assets/banner.svg" alt="skills: agent skills that do the boring bits" width="100%"></p>
+<p align="center"><img src="assets/banner.svg" alt="skills: a PR checklist board runs unit test, lint and mod tidy, retries the failing lint, and ends ready for PR" width="100%"></p>
 
 # skills
 
 Agent skills that do the boring bits so you don't have to. 🧹
 
+```bash
+claude plugin marketplace add wacatswh/skills
+claude plugin install pr-checklist@skills
+```
+
 ## pr-checklist
 
-Your PR's bouncer. Before anything gets raised, it runs every gate in `checklist.md`, fixes what breaks at the root cause (no `//nolint` cheating), and gives up honestly after 3 tries.
+Never raise a PR with broken lint again. Before anything gets raised, it runs every gate in `checklist.md`, fixes what breaks at the root cause (no `//nolint` cheating), and gives up honestly after 3 tries.
 
 ```
 PR Checklist   DRAFT PR ONLY
@@ -21,14 +26,9 @@ PR Checklist   DRAFT PR ONLY
 - 🧰 Missing `golangci-lint`? It tells you how to get it, and greys that gate out instead of pretending.
 - 📺 In Claude Code the board lives above your prompt, spinner and all.
 
-### Install
+### Usage
 
-```bash
-claude plugin marketplace add wacatswh/skills
-claude plugin install pr-checklist@skills
-```
-
-Then `/pr-checklist:pr-checklist` (add `5` for 5 tries, or a path for another checklist).
+After installing, run `/pr-checklist:pr-checklist` (add `5` for 5 tries, or a path for another checklist).
 
 Other agents: symlink `pr-checklist/` into your skills folder. You get the board as text.
 

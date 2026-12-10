@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="340" viewBox="0 0 1280 340" role="img" aria-labelledby="t d">
   <title id="t">skills</title>
-  <desc id="d">Agent skills that do the boring bits. A PR checklist board shows every gate passing: ready for PR.</desc>
+  <desc id="d">Agent skills that do the boring bits. A PR checklist board runs unit test, lint (failing once, then passing on retry) and mod tidy until every gate passes: ready for PR.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0b1020"/>
@@ -20,7 +20,9 @@
 
   <rect width="1280" height="340" rx="18" fill="url(#bg)"/>
   <rect width="1280" height="340" rx="18" fill="url(#dots)"/>
-  <circle cx="1010" cy="170" r="150" fill="#3fb950" opacity="0.10" filter="url(#glow)"/>
+  <circle cx="1010" cy="170" r="150" fill="#3fb950" opacity="0.10" filter="url(#glow)">
+    <animate attributeName="fill" calcMode="discrete" values="#d29922;#3fb950" keyTimes="0;0.7167" dur="12s" repeatCount="indefinite"/>
+  </circle>
 
   <!-- wordmark -->
   <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
@@ -33,29 +35,66 @@
     <text x="78" y="266" font-size="20" fill="#8b949e">so you can do the fun ones. 🧹</text>
   </g>
 
-  <!-- mini board -->
+  <!-- board: 12s loop. Static fallback (no animation) is the final ready state. -->
   <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="19">
-    <rect x="770" y="58" width="452" height="224" rx="14" fill="#0d1117" stroke="#3fb950" stroke-width="2"/>
+    <rect x="770" y="58" width="452" height="224" rx="14" fill="#0d1117" stroke="#3fb950" stroke-width="2">
+      <animate attributeName="stroke" calcMode="discrete" values="#d29922;#3fb950" keyTimes="0;0.7167" dur="12s" repeatCount="indefinite"/>
+    </rect>
     <text x="796" y="98" font-weight="700" fill="#e6edf3">PR Checklist</text>
-    <rect x="958" y="80" width="146" height="26" rx="4" fill="#3fb950"/>
-    <text x="970" y="99" font-weight="700" font-size="16" fill="#0d1117">READY FOR PR</text>
+    <g opacity="0"><animate attributeName="opacity" calcMode="discrete" values="1;0" keyTimes="0;0.7167" dur="12s" repeatCount="indefinite"/>
+      <rect x="958" y="80" width="96" height="26" rx="4" fill="#d29922"/>
+      <text x="970" y="99" font-weight="700" font-size="16" fill="#0d1117">RUNNING</text>
+    </g>
+    <g opacity="1"><animate attributeName="opacity" calcMode="discrete" values="0;1" keyTimes="0;0.7167" dur="12s" repeatCount="indefinite"/>
+      <rect x="958" y="80" width="146" height="26" rx="4" fill="#3fb950"/>
+      <text x="970" y="99" font-weight="700" font-size="16" fill="#0d1117">READY FOR PR</text>
+    </g>
 
-    <text x="796" y="142" fill="#3fb950" font-weight="700">✔</text>
-    <text x="826" y="142" fill="#e6edf3">unit test</text>
-    <text x="1004" y="142" fill="#3fb950">■ □ □</text>
-    <text x="1106" y="142" fill="#8b949e">1/3</text>
+    <!-- unit test -->
+    <g opacity="0"><animate attributeName="opacity" calcMode="discrete" values="1;0;0" keyTimes="0;0.05;0.2" dur="12s" repeatCount="indefinite"/><text x="796" y="142" fill="#8b949e">□</text></g>
+    <g opacity="0"><animate attributeName="opacity" calcMode="discrete" values="0;1;0" keyTimes="0;0.05;0.2" dur="12s" repeatCount="indefinite"/><circle cx="804" cy="135" r="7" fill="none" stroke="#d29922" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="30 14"><animateTransform attributeName="transform" type="rotate" from="0 804 135" to="360 804 135" dur="0.8s" repeatCount="indefinite"/></circle></g>
+    <g opacity="1"><animate attributeName="opacity" calcMode="discrete" values="0;0;1" keyTimes="0;0.05;0.2" dur="12s" repeatCount="indefinite"/><text x="796" y="142" fill="#3fb950" font-weight="700">✔</text></g>
+    <g opacity="0"><animate attributeName="opacity" calcMode="discrete" values="0;0;0" keyTimes="0;0.05;0.2" dur="12s" repeatCount="indefinite"/><text x="796" y="142" fill="#f85149" font-weight="700">✘</text></g>
+    <text x="826" y="142" fill="#e6edf3" opacity="1">unit test<animate attributeName="opacity" calcMode="discrete" values="0.55;1;1" keyTimes="0;0.05;0.2" dur="12s" repeatCount="indefinite"/></text>
+    <rect x="1006" y="129" width="12" height="12" rx="2" stroke-width="1.5" fill="#3fb950" stroke="#3fb950"><animate attributeName="fill" calcMode="discrete" values="#0d1117;#d29922;#3fb950" keyTimes="0;0.05;0.2" dur="12s" repeatCount="indefinite"/><animate attributeName="stroke" calcMode="discrete" values="#484f58;#d29922;#3fb950" keyTimes="0;0.05;0.2" dur="12s" repeatCount="indefinite"/></rect>
+    <rect x="1032" y="129" width="12" height="12" rx="2" stroke-width="1.5" fill="#0d1117" stroke="#484f58"><animate attributeName="fill" calcMode="discrete" values="#0d1117;#0d1117;#0d1117" keyTimes="0;0.05;0.2" dur="12s" repeatCount="indefinite"/><animate attributeName="stroke" calcMode="discrete" values="#484f58;#484f58;#484f58" keyTimes="0;0.05;0.2" dur="12s" repeatCount="indefinite"/></rect>
+    <rect x="1058" y="129" width="12" height="12" rx="2" stroke-width="1.5" fill="#0d1117" stroke="#484f58"><animate attributeName="fill" calcMode="discrete" values="#0d1117;#0d1117;#0d1117" keyTimes="0;0.05;0.2" dur="12s" repeatCount="indefinite"/><animate attributeName="stroke" calcMode="discrete" values="#484f58;#484f58;#484f58" keyTimes="0;0.05;0.2" dur="12s" repeatCount="indefinite"/></rect>
+    <text x="1106" y="142" fill="#8b949e" opacity="0">0/3<animate attributeName="opacity" calcMode="discrete" values="1;0;0" keyTimes="0;0.05;0.2" dur="12s" repeatCount="indefinite"/></text>
+    <text x="1106" y="142" fill="#8b949e" opacity="1">1/3<animate attributeName="opacity" calcMode="discrete" values="0;1;1" keyTimes="0;0.05;0.2" dur="12s" repeatCount="indefinite"/></text>
 
-    <text x="796" y="176" fill="#3fb950" font-weight="700">✔</text>
-    <text x="826" y="176" fill="#e6edf3">lint</text>
-    <text x="1004" y="176" fill="#3fb950">■ ■ □</text>
-    <text x="1106" y="176" fill="#8b949e">2/3</text>
+    <!-- lint -->
+    <g opacity="0"><animate attributeName="opacity" calcMode="discrete" values="1;0;0;0;0" keyTimes="0;0.2;0.35;0.4167;0.5667" dur="12s" repeatCount="indefinite"/><text x="796" y="176" fill="#8b949e">□</text></g>
+    <g opacity="0"><animate attributeName="opacity" calcMode="discrete" values="0;1;0;1;0" keyTimes="0;0.2;0.35;0.4167;0.5667" dur="12s" repeatCount="indefinite"/><circle cx="804" cy="169" r="7" fill="none" stroke="#d29922" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="30 14"><animateTransform attributeName="transform" type="rotate" from="0 804 169" to="360 804 169" dur="0.8s" repeatCount="indefinite"/></circle></g>
+    <g opacity="1"><animate attributeName="opacity" calcMode="discrete" values="0;0;0;0;1" keyTimes="0;0.2;0.35;0.4167;0.5667" dur="12s" repeatCount="indefinite"/><text x="796" y="176" fill="#3fb950" font-weight="700">✔</text></g>
+    <g opacity="0"><animate attributeName="opacity" calcMode="discrete" values="0;0;1;0;0" keyTimes="0;0.2;0.35;0.4167;0.5667" dur="12s" repeatCount="indefinite"/><text x="796" y="176" fill="#f85149" font-weight="700">✘</text></g>
+    <text x="826" y="176" fill="#e6edf3" opacity="1">lint<animate attributeName="opacity" calcMode="discrete" values="0.55;1;1;1;1" keyTimes="0;0.2;0.35;0.4167;0.5667" dur="12s" repeatCount="indefinite"/></text>
+    <rect x="1006" y="163" width="12" height="12" rx="2" stroke-width="1.5" fill="#3fb950" stroke="#3fb950"><animate attributeName="fill" calcMode="discrete" values="#0d1117;#d29922;#f85149;#d29922;#3fb950" keyTimes="0;0.2;0.35;0.4167;0.5667" dur="12s" repeatCount="indefinite"/><animate attributeName="stroke" calcMode="discrete" values="#484f58;#d29922;#f85149;#d29922;#3fb950" keyTimes="0;0.2;0.35;0.4167;0.5667" dur="12s" repeatCount="indefinite"/></rect>
+    <rect x="1032" y="163" width="12" height="12" rx="2" stroke-width="1.5" fill="#3fb950" stroke="#3fb950"><animate attributeName="fill" calcMode="discrete" values="#0d1117;#0d1117;#0d1117;#d29922;#3fb950" keyTimes="0;0.2;0.35;0.4167;0.5667" dur="12s" repeatCount="indefinite"/><animate attributeName="stroke" calcMode="discrete" values="#484f58;#484f58;#484f58;#d29922;#3fb950" keyTimes="0;0.2;0.35;0.4167;0.5667" dur="12s" repeatCount="indefinite"/></rect>
+    <rect x="1058" y="163" width="12" height="12" rx="2" stroke-width="1.5" fill="#0d1117" stroke="#484f58"><animate attributeName="fill" calcMode="discrete" values="#0d1117;#0d1117;#0d1117;#0d1117;#0d1117" keyTimes="0;0.2;0.35;0.4167;0.5667" dur="12s" repeatCount="indefinite"/><animate attributeName="stroke" calcMode="discrete" values="#484f58;#484f58;#484f58;#484f58;#484f58" keyTimes="0;0.2;0.35;0.4167;0.5667" dur="12s" repeatCount="indefinite"/></rect>
+    <text x="1106" y="176" fill="#8b949e" opacity="0">0/3<animate attributeName="opacity" calcMode="discrete" values="1;0;0;0;0" keyTimes="0;0.2;0.35;0.4167;0.5667" dur="12s" repeatCount="indefinite"/></text>
+    <text x="1106" y="176" fill="#8b949e" opacity="0">1/3<animate attributeName="opacity" calcMode="discrete" values="0;1;1;0;0" keyTimes="0;0.2;0.35;0.4167;0.5667" dur="12s" repeatCount="indefinite"/></text>
+    <text x="1106" y="176" fill="#8b949e" opacity="1">2/3<animate attributeName="opacity" calcMode="discrete" values="0;0;0;1;1" keyTimes="0;0.2;0.35;0.4167;0.5667" dur="12s" repeatCount="indefinite"/></text>
 
-    <text x="796" y="210" fill="#3fb950" font-weight="700">✔</text>
-    <text x="826" y="210" fill="#e6edf3">mod tidy</text>
-    <text x="1004" y="210" fill="#3fb950">■ □ □</text>
-    <text x="1106" y="210" fill="#8b949e">1/3</text>
+    <!-- mod tidy -->
+    <g opacity="0"><animate attributeName="opacity" calcMode="discrete" values="1;0;0" keyTimes="0;0.5667;0.7167" dur="12s" repeatCount="indefinite"/><text x="796" y="210" fill="#8b949e">□</text></g>
+    <g opacity="0"><animate attributeName="opacity" calcMode="discrete" values="0;1;0" keyTimes="0;0.5667;0.7167" dur="12s" repeatCount="indefinite"/><circle cx="804" cy="203" r="7" fill="none" stroke="#d29922" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="30 14"><animateTransform attributeName="transform" type="rotate" from="0 804 203" to="360 804 203" dur="0.8s" repeatCount="indefinite"/></circle></g>
+    <g opacity="1"><animate attributeName="opacity" calcMode="discrete" values="0;0;1" keyTimes="0;0.5667;0.7167" dur="12s" repeatCount="indefinite"/><text x="796" y="210" fill="#3fb950" font-weight="700">✔</text></g>
+    <g opacity="0"><animate attributeName="opacity" calcMode="discrete" values="0;0;0" keyTimes="0;0.5667;0.7167" dur="12s" repeatCount="indefinite"/><text x="796" y="210" fill="#f85149" font-weight="700">✘</text></g>
+    <text x="826" y="210" fill="#e6edf3" opacity="1">mod tidy<animate attributeName="opacity" calcMode="discrete" values="0.55;1;1" keyTimes="0;0.5667;0.7167" dur="12s" repeatCount="indefinite"/></text>
+    <rect x="1006" y="197" width="12" height="12" rx="2" stroke-width="1.5" fill="#3fb950" stroke="#3fb950"><animate attributeName="fill" calcMode="discrete" values="#0d1117;#d29922;#3fb950" keyTimes="0;0.5667;0.7167" dur="12s" repeatCount="indefinite"/><animate attributeName="stroke" calcMode="discrete" values="#484f58;#d29922;#3fb950" keyTimes="0;0.5667;0.7167" dur="12s" repeatCount="indefinite"/></rect>
+    <rect x="1032" y="197" width="12" height="12" rx="2" stroke-width="1.5" fill="#0d1117" stroke="#484f58"><animate attributeName="fill" calcMode="discrete" values="#0d1117;#0d1117;#0d1117" keyTimes="0;0.5667;0.7167" dur="12s" repeatCount="indefinite"/><animate attributeName="stroke" calcMode="discrete" values="#484f58;#484f58;#484f58" keyTimes="0;0.5667;0.7167" dur="12s" repeatCount="indefinite"/></rect>
+    <rect x="1058" y="197" width="12" height="12" rx="2" stroke-width="1.5" fill="#0d1117" stroke="#484f58"><animate attributeName="fill" calcMode="discrete" values="#0d1117;#0d1117;#0d1117" keyTimes="0;0.5667;0.7167" dur="12s" repeatCount="indefinite"/><animate attributeName="stroke" calcMode="discrete" values="#484f58;#484f58;#484f58" keyTimes="0;0.5667;0.7167" dur="12s" repeatCount="indefinite"/></rect>
+    <text x="1106" y="210" fill="#8b949e" opacity="0">0/3<animate attributeName="opacity" calcMode="discrete" values="1;0;0" keyTimes="0;0.5667;0.7167" dur="12s" repeatCount="indefinite"/></text>
+    <text x="1106" y="210" fill="#8b949e" opacity="1">1/3<animate attributeName="opacity" calcMode="discrete" values="0;1;1" keyTimes="0;0.5667;0.7167" dur="12s" repeatCount="indefinite"/></text>
 
-    <rect x="796" y="236" width="200" height="12" rx="3" fill="#3fb950"/>
-    <text x="1012" y="248" fill="#e6edf3" font-weight="700">3/3 passed</text>
+    <!-- progress -->
+    <rect x="796" y="236" width="200" height="12" rx="3" fill="#21262d"/>
+    <rect x="796" y="236" width="200" height="12" rx="3" fill="#3fb950">
+      <animate attributeName="width" calcMode="discrete" values="0;66.7;133.3;200" keyTimes="0;0.2;0.5667;0.7167" dur="12s" repeatCount="indefinite"/>
+    </rect>
+    <text x="1012" y="248" fill="#e6edf3" font-weight="700" opacity="0">0/3 passed<animate attributeName="opacity" calcMode="discrete" values="1;0;0;0" keyTimes="0;0.2;0.5667;0.7167" dur="12s" repeatCount="indefinite"/></text>
+    <text x="1012" y="248" fill="#e6edf3" font-weight="700" opacity="0">1/3 passed<animate attributeName="opacity" calcMode="discrete" values="0;1;0;0" keyTimes="0;0.2;0.5667;0.7167" dur="12s" repeatCount="indefinite"/></text>
+    <text x="1012" y="248" fill="#e6edf3" font-weight="700" opacity="0">2/3 passed<animate attributeName="opacity" calcMode="discrete" values="0;0;1;0" keyTimes="0;0.2;0.5667;0.7167" dur="12s" repeatCount="indefinite"/></text>
+    <text x="1012" y="248" fill="#e6edf3" font-weight="700" opacity="1">3/3 passed<animate attributeName="opacity" calcMode="discrete" values="0;0;0;1" keyTimes="0;0.2;0.5667;0.7167" dur="12s" repeatCount="indefinite"/></text>
   </g>
 </svg>
