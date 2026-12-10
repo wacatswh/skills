@@ -40,6 +40,20 @@ Drop a template next to [`go.md`](pr-checklist/templates/go.md): `detect` names 
 
 Every release is in the [changelog](pr-checklist/CHANGELOG.md).
 
+## Contributing
+
+PRs welcome! 🙌
+
+1. Fork, branch, and make your change (a new template in `pr-checklist/templates/` is a great first PR).
+2. Check it: `cd pr-checklist && claude plugin test && claude plugin validate .`
+3. Add a changeset so it shows up in the changelog:
+
+   ```bash
+   npx changeset   # pick pr-checklist, pick patch/minor, write one line
+   ```
+
+   Commit the generated `.changeset/*.md` with your PR. Don't bump versions yourself; that happens on release.
+
 ## Releasing
 
 ```bash
